@@ -1,0 +1,7 @@
+{
+  "name": "fridgechef",
+  "version": "1.0.0",
+  "description": "AI recipe generator built with GPT-OSS 120B on the Groq API",
+  "type": "module",
+  "license": "MIT"
+}

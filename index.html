@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FridgeChef – What can I cook today?</title>
+<meta name="description" content="Tell the AI what is in your fridge and get 3 recipes you can cook right now." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1c1917; --muted: #78716c; --line: #e7e5e4;
+    --bg: #fafaf5; --card: #ffffff;
+    --g1: #16a34a; --g2: #65a30d; --o1: #f97316; --o2: #fbbf24;
+    --grad: linear-gradient(135deg, #16a34a 0%, #65a30d 100%);
+    --warm: linear-gradient(135deg, #f97316 0%, #fbbf24 100%);
+    --shadow: 0 20px 50px -18px rgba(28, 25, 23, .3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+    padding: 16px clamp(16px, 5vw, 56px); backdrop-filter: blur(14px); background: rgba(20, 83, 45, .35);
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .logo { font-family: "Fraunces", serif; font-weight: 800; font-size: 1.35rem; color: #fff; text-decoration: none; }
+  .logo span { color: var(--o2); }
+  .nav-btn { color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); transition: background .2s; }
+  .nav-btn:hover { background: rgba(255,255,255,.18); }
+
+  .hero {
+    position: relative; overflow: hidden; color: #fff; min-height: 90vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 20px 110px; background: linear-gradient(155deg, #052e16 0%, #166534 50%, #65a30d 100%);
+  }
+  .food { position: absolute; font-size: clamp(2.5rem, 7vw, 5rem); opacity: .22; animation: bob 7s ease-in-out infinite; user-select: none; }
+  .f1 { top: 14%; left: 8%; } .f2 { top: 22%; right: 10%; animation-delay: -2s; } .f3 { bottom: 20%; left: 14%; animation-delay: -4s; }
+  .f4 { bottom: 16%; right: 12%; animation-delay: -1s; } .f5 { top: 55%; left: 48%; animation-delay: -5s; opacity: .12; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-22px) rotate(6deg); } }
+  .hero-inner { position: relative; max-width: 780px; }
+  .pill { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: .85rem; font-weight: 600; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); margin-bottom: 22px; }
+  .hero h1 { font-family: "Fraunces", serif; font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em; }
+  .hero h1 em { font-style: normal; background: var(--warm); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 22px auto 34px; max-width: 540px; font-size: clamp(1rem, 2.4vw, 1.2rem); color: rgba(255,255,255,.88); }
+  .cta { display: inline-block; padding: 16px 34px; border-radius: 999px; font-weight: 700; font-size: 1.05rem; color: #fff; text-decoration: none; background: var(--warm); box-shadow: 0 12px 30px -8px rgba(249,115,22,.7); transition: transform .2s; }
+  .cta:hover { transform: translateY(-3px); }
+  .stats { display: flex; justify-content: center; gap: clamp(20px, 6vw, 60px); margin-top: 50px; flex-wrap: wrap; }
+  .stats b { display: block; font-size: 1.6rem; font-weight: 800; }
+  .stats span { font-size: .85rem; color: rgba(255,255,255,.75); }
+
+  main { max-width: 940px; margin: -70px auto 0; padding: 0 16px 60px; position: relative; z-index: 5; }
+  .card { background: var(--card); border-radius: 26px; box-shadow: var(--shadow); padding: clamp(22px, 4vw, 40px); }
+  .card h2 { font-family: "Fraunces", serif; font-size: 1.8rem; font-weight: 800; }
+  .sub { color: var(--muted); margin-bottom: 24px; }
+  label.t { display: block; font-weight: 700; font-size: .85rem; margin: 20px 0 8px; }
+  .box {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 2px solid var(--line); border-radius: 16px; background: #fff;
+    transition: border-color .2s, box-shadow .2s; cursor: text;
+  }
+  .box:focus-within { border-color: var(--g1); box-shadow: 0 0 0 4px rgba(22,163,74,.13); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--grad); color: #fff; font-weight: 600; font-size: .9rem; animation: pop .2s ease; }
+  .tag button { border: 0; background: rgba(255,255,255,.28); color: #fff; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; line-height: 1; font-size: .8rem; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  #ing { flex: 1; min-width: 160px; border: 0; outline: 0; font: inherit; padding: 6px 8px; background: transparent; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .quick small { color: var(--muted); font-weight: 600; }
+  .q { padding: 6px 13px; border-radius: 999px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; border: 2px dashed var(--line); background: #fff; color: var(--muted); transition: all .15s; }
+  .q:hover { border-color: var(--g2); color: var(--g1); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { flex: 1 1 auto; padding: 11px 14px; font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; border-radius: 14px; border: 2px solid var(--line); background: #fff; color: var(--muted); transition: all .2s; white-space: nowrap; }
+  .seg button.on { background: var(--warm); color: #fff; border-color: transparent; }
+  .submit { width: 100%; margin-top: 28px; padding: 17px; font: inherit; font-size: 1.05rem; font-weight: 800; color: #fff; border: 0; border-radius: 16px; cursor: pointer; background: var(--grad); box-shadow: 0 12px 28px -10px rgba(22,163,74,.75); transition: transform .2s, opacity .2s; }
+  .submit:hover { transform: translateY(-2px); }
+  .submit:disabled { opacity: .7; cursor: wait; transform: none; }
+  .error { display: none; margin-top: 16px; padding: 13px 16px; border-radius: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 600; font-size: .92rem; }
+
+  #loading { display: none; text-align: center; padding: 50px 10px 20px; }
+  .pan { font-size: 3rem; display: inline-block; animation: flip 1s ease-in-out infinite; }
+  @keyframes flip { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) translateY(-8px); } }
+  #loading p { color: var(--muted); font-weight: 600; margin-top: 6px; }
+
+  #result { display: none; margin-top: 34px; }
+  #result h2 { font-family: "Fraunces", serif; font-size: 1.7rem; margin-bottom: 18px; }
+  .recipes { display: grid; gap: 22px; }
+  .recipe { background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 12px 34px -16px rgba(28,25,23,.35); animation: up .5s ease both; }
+  @keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .r-head { display: flex; gap: 18px; align-items: center; padding: 22px 24px; color: #fff; }
+  .recipe:nth-child(1) .r-head { background: linear-gradient(135deg, #16a34a, #65a30d); }
+  .recipe:nth-child(2) .r-head { background: linear-gradient(135deg, #f97316, #f59e0b); }
+  .recipe:nth-child(3) .r-head { background: linear-gradient(135deg, #e11d48, #f97316); }
+  .r-emoji { font-size: 3rem; background: rgba(255,255,255,.22); border-radius: 20px; width: 78px; height: 78px; display: grid; place-items: center; flex: none; }
+  .r-head h3 { font-family: "Fraunces", serif; font-size: 1.45rem; line-height: 1.2; }
+  .r-head p { opacity: .93; font-size: .93rem; margin-top: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 24px 0; }
+  .badge { padding: 6px 14px; border-radius: 999px; background: #f5f5f0; font-size: .82rem; font-weight: 700; }
+  .r-body { display: grid; grid-template-columns: 1fr 1.5fr; gap: 26px; padding: 20px 24px 26px; }
+  @media (max-width: 700px) { .r-body { grid-template-columns: 1fr; } }
+  .r-body h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+  .r-body ul { list-style: none; }
+  .r-body li.ing { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: .93rem; }
+  .r-body li.ing::before { content: "✓ "; color: var(--g1); font-weight: 800; }
+  .r-body ol { counter-reset: s; list-style: none; }
+  .r-body ol li { counter-increment: s; position: relative; padding: 0 0 14px 42px; font-size: .95rem; }
+  .r-body ol li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; font-size: .82rem; display: grid; place-items: center; }
+
+  .features { max-width: 940px; margin: 0 auto; padding: 10px 16px 70px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
+  .feat { background: var(--card); padding: 26px; border-radius: 22px; box-shadow: 0 10px 30px -16px rgba(28,25,23,.3); }
+  .feat .ic { font-size: 2rem; } .feat h4 { margin: 10px 0 4px; font-size: 1.05rem; font-weight: 800; } .feat p { color: var(--muted); font-size: .92rem; }
+  footer { text-align: center; padding: 30px 16px 40px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Fridge<span>Chef</span> 🍳</a>
+  <a class="nav-btn" href="#cook">Start cooking</a>
+</nav>
+
+<header class="hero">
+  <span class="food f1">🍅</span><span class="food f2">🥑</span><span class="food f3">🧀</span><span class="food f4">🥕</span><span class="food f5">🍳</span>
+  <div class="hero-inner">
+    <div class="pill">✨ Powered by GPT-OSS 120B on Groq</div>
+    <h1>What's in your fridge?<br /><em>Let's cook it.</em></h1>
+    <p>Type the ingredients you have and get 3 tasty recipes with steps, cooking time and calories in seconds.</p>
+    <a class="cta" href="#cook">Find recipes →</a>
+    <div class="stats">
+      <div><b>3 recipes</b><span>every time</span></div>
+      <div><b>~5 sec</b><span>to generate</span></div>
+      <div><b>0 waste</b><span>use what you have</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="cook">
+  <form class="card" id="form">
+    <h2>Your ingredients 🥬</h2>
+    <p class="sub">Type an ingredient and press Enter. Add at least 2.</p>
+
+    <div class="box" id="box">
+      <input id="ing" type="text" maxlength="30" placeholder="e.g. tomato, paneer, rice..." autocomplete="off" />
+    </div>
+    <div class="quick" id="quick">
+      <small>Quick add:</small>
+      <button type="button" class="q">🥚 egg</button><button type="button" class="q">🍅 tomato</button>
+      <button type="button" class="q">🧅 onion</button><button type="button" class="q">🍚 rice</button>
+      <button type="button" class="q">🧀 paneer</button><button type="button" class="q">🥔 potato</button>
+      <button type="button" class="q">🍗 chicken</button><button type="button" class="q">🫓 bread</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="t">Diet</label>
+        <div class="seg" id="diet">
+          <button type="button" data-v="any" class="on">Any</button>
+          <button type="button" data-v="vegetarian">🥦 Veg</button>
+          <button type="button" data-v="vegan">🌱 Vegan</button>
+          <button type="button" data-v="high-protein">💪 Protein</button>
+        </div>
+      </div>
+      <div>
+        <label class="t">Max cooking time</label>
+        <div class="seg" id="time">
+          <button type="button" data-v="15">⚡ 15 min</button>
+          <button type="button" data-v="30" class="on">⏱️ 30 min</button>
+          <button type="button" data-v="60">🍲 60 min</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit" id="go" type="submit">🍳 Show me recipes</button>
+    <div class="error" id="err"></div>
+  </form>
+
+  <div id="loading"><div class="pan">🍳</div><p>The chef is thinking...</p></div>
+  <section id="result"></section>
+</main>
+
+<section class="features">
+  <div class="feat"><div class="ic">⚡</div><h4>Lightning fast</h4><p>Runs on Groq, one of the fastest AI inference engines available.</p></div>
+  <div class="feat"><div class="ic">♻️</div><h4>Cook what you have</h4><p>Recipes are built around your ingredients, so nothing goes to waste.</p></div>
+  <div class="feat"><div class="ic">🥗</div><h4>Fits your diet</h4><p>Pick vegetarian, vegan or high-protein and set your time limit.</p></div>
+</section>
+
+<footer>FridgeChef • Gen AI Mini Project • Built with GPT-OSS 120B on the Groq API<br />AI recipes can contain mistakes. Check allergies and cooking safety yourself.</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const items = [];
+  let diet = "any", time = 30;
+
+  function drawTags() {
+    $("box").querySelectorAll(".tag").forEach((t) => t.remove());
+    items.forEach((name, i) => {
+      const t = document.createElement("span");
+      t.className = "tag";
+      t.innerHTML = `${esc(name)} <button type="button" aria-label="Remove ${esc(name)}">✕</button>`;
+      t.querySelector("button").onclick = () => { items.splice(i, 1); drawTags(); };
+      $("box").insertBefore(t, $("ing"));
+    });
+  }
+  function addItem(v) {
+    v = v.trim().toLowerCase();
+    if (!v || items.includes(v) || items.length >= 12) return;
+    items.push(v); drawTags();
+  }
+  $("box").addEventListener("click", () => $("ing").focus());
+  $("ing").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addItem($("ing").value.replace(",", "")); $("ing").value = ""; }
+    else if (e.key === "Backspace" && !$("ing").value && items.length) { items.pop(); drawTags(); }
+  });
+  $("quick").addEventListener("click", (e) => {
+    const b = e.target.closest(".q"); if (!b) return;
+    addItem(b.textContent.replace(/^[^a-zA-Z]+/, ""));
+  });
+  const seg = (id, cb) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    cb(b.dataset.v);
+    document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b));
+  });
+  seg("diet", (v) => (diet = v));
+  seg("time", (v) => (time = Number(v)));
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("ing").value.trim()) { addItem($("ing").value); $("ing").value = ""; }
+    const err = $("err");
+    err.style.display = "none";
+    if (items.length < 2) { err.textContent = "Please add at least 2 ingredients."; err.style.display = "block"; return; }
+
+    $("result").style.display = "none";
+    $("loading").style.display = "block";
+    $("go").disabled = true; $("go").textContent = "Cooking up ideas...";
+    $("loading").scrollIntoView({ behavior: "smooth", block: "center" });
+
+    try {
+      const res = await fetch("/api/recipe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ingredients: items, diet, time }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      render(data.recipes);
+    } catch (ex) {
+      err.textContent = ex.message; err.style.display = "block";
+    } finally {
+      $("loading").style.display = "none";
+      $("go").disabled = false; $("go").textContent = "🍳 Show me recipes";
+    }
+  });
+
+  function render(recipes) {
+    const cards = recipes.map((r, i) => `
+      <article class="recipe" style="animation-delay:${i * 120}ms">
+        <div class="r-head">
+          <div class="r-emoji">${esc(r.emoji || "🍽️")}</div>
+          <div><h3>${esc(r.name)}</h3><p>${esc(r.description)}</p></div>
+        </div>
+        <div class="badges">
+          ${r.time ? `<span class="badge">⏱️ ${esc(r.time)}</span>` : ""}
+          ${r.difficulty ? `<span class="badge">👨‍🍳 ${esc(r.difficulty)}</span>` : ""}
+          ${r.calories ? `<span class="badge">🔥 ${esc(r.calories)}</span>` : ""}
+        </div>
+        <div class="r-body">
+          <div><h4>Ingredients</h4><ul>${(r.ingredients || []).map((x) => `<li class="ing">${esc(x)}</li>`).join("")}</ul></div>
+          <div><h4>Method</h4><ol>${(r.steps || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        </div>
+      </article>`).join("");
+    $("result").innerHTML = `<h2>Here's what you can cook 👨‍🍳</h2><div class="recipes">${cards}</div>`;
+    $("result").style.display = "block";
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+</script>
+</body>
+</html>
